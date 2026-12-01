@@ -9,7 +9,7 @@ Open `index.html` in your browser. The game is a single static page. Song links 
 
 ## GitHub Pages
 
-Place `index.html` at the repository root. In **Settings → Pages**, select **Deploy from a branch**, choose your branch and **/ (root)**, then save.
+Link : https://evamicadeva.github.io/WhamageddonAdventCalendar/
 
 ## License
 
