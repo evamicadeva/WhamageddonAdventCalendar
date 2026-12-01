@@ -6,11 +6,16 @@ footer{flex-wrap:wrap}
 .credits{flex-basis:100%;margin:0;color:#57564d;line-height:1.55}
 .credits a{text-underline-offset:.18em}
 header{height:auto;min-height:66px;flex-wrap:wrap;padding:9px 0}.controls{display:flex;align-items:center;gap:8px}.controls select{font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:20px;padding:6px}
+.friends{margin-top:24px;padding:18px;border:1px solid #939084;border-radius:4px}.friends h2,.friends p{margin:0 0 10px}.friends form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.friends label span{display:block;font:bold .85rem monospace;margin-bottom:4px}.friends input,.friends button{font:inherit;padding:8px;border:1px solid;border-radius:4px;max-width:100%}.friends button{background:#215748;color:white}.friends ol{padding:0;list-style:none;margin:12px 0 0}.friends li{padding:7px 0;border-top:1px solid #ccc6b7}.friends #shareStatus:empty{display:none}.friends #shareStatus{margin-top:10px}
 </style>
 <header><span>◉ &nbsp; WHAMAGEDDON</span><div class="controls"><select id="language" aria-label="Lingua"><option value="en" lang="en">English</option><option value="it" lang="it">Italiano</option></select><button id="rules"><span data-copy="rules">Come si gioca</span></button></div></header>
 <main><section class="hero"><span class="micro"><span data-copy="tag">Calendario dell’Avvento musicale</span></span><h1>WHAMAGEDDON</h1><p><span data-copy="intro">24 finestrelle, una canzone da evitare.</span><br><span data-copy="challenge">Arriverai alla Vigilia senza pescare gli Wham!?</span></p><div class="record" aria-hidden="true"></div><span class="star" aria-hidden="true">✷</span></section>
-<div class="row"><h2><span data-copy="calendar">Il tuo calendario</span></h2><small id="score"></small></div><div class="grid" id="grid"></div></main><footer><span id="status"></span><span><span data-copy="dates">01—24 DIC</span></span>
-<p class="credits"><span data-copy="credit">Calendario dell’Avvento Whamageddon 2026 di</span> <strong>evamicadeva</strong> · <a href="https://github.com/Evamicadeva">GitHub</a> · <a href="https://www.linkedin.com/in/eva-micaela-b-b0a73939a/">LinkedIn</a></p></footer>
+<div class="row"><h2><span data-copy="calendar">Il tuo calendario</span></h2><small id="score"></small></div><div class="grid" id="grid"></div>
+<section class="friends"><h2 data-copy="board"></h2><p data-copy="exchange"></p>
+<form id="shareForm"><label><span data-copy="nickname"></span> <input id="nickname" required maxlength="24" autocomplete="nickname"></label><button data-copy="share"></button></form>
+<p id="shareStatus" role="status"></p><input hidden id="shareUrl" readonly aria-label="Link">
+<ol id="standings"></ol></section></main><footer><span id="status"></span><span><span data-copy="dates">01—24 DIC</span></span>
+<p class="credits"><span data-copy="credit">Calendario dell’Avvento Whamageddon 2026 di</span> <strong>Evamicadeva</strong> · <a href="https://github.com/Evamicadeva">GitHub</a> · <a href="https://www.linkedin.com/in/eva-micaela-b-b0a73939a/">LinkedIn</a></p></footer>
 <dialog id="modal"><small id="label"></small><h2 id="title"></h2><p id="detail"></p><a id="listen" target="_blank" rel="noopener"></a><button autofocus id="close"><span data-copy="close">Chiudi</span></button></dialog>
 <script>
 const translations={
@@ -114,6 +119,7 @@ function openDay(i){
 }
 function render(){
  const day=sync(),lost=history.includes(-1),score=history.filter(n=>n!==-1).length;
+ drawStandings(score,lost);
  el('score').textContent=score+' / 24 '+copy.cleared;el('grid').replaceChildren();
  for(let i=0;i<24;i++){
  const done=i<history.length,active=!lost&&i===history.length&&i<day;
@@ -134,6 +140,78 @@ function setLanguage(lang){
  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=copy[node.dataset.copy]);
  render();
 }
+Object.assign(translations.it,{
+ board:'Classifica amici',exchange:'Invia il tuo risultato nella chat del gruppo. Apri i link degli amici per aggiornare la tua classifica.',
+ nickname:'Il tuo soprannome',share:'Copia link al risultato',you:'Tu',playing:'In gioco',winner:'Vittoria',
+ copied:'Link copiato. Invialo agli amici!',manual:'Copia questo link e invialo agli amici.',badLink:'Link non valido o di un’altra stagione.',online:'Per condividere, apri il calendario dal sito pubblicato.'
+});
+Object.assign(translations.en,{
+ board:'Friends leaderboard',exchange:'Send your score to the group chat. Open your friends’ links to update your leaderboard.',
+ nickname:'Your nickname',share:'Copy score link',you:'You',playing:'Still playing',winner:'Winner',
+ copied:'Link copied. Send it to your friends!',manual:'Copy this link and send it to your friends.',badLink:'Invalid link or a different season.',online:'To share, open the published calendar.'
+});
+function readSocial(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function saveSocial(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}catch{storageOK=false}
+}
+const profileKey='whamageddon-player';
+const profile=readSocial(profileKey,null)||{id:Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join(''),name:''};
+saveSocial(profileKey,profile);
+el('nickname').value=profile.name;
+let boardYear, friends=[],notice='';
+function validScore(row){
+ return row && /^[0-9a-f]{24}$/.test(row.id) && typeof row.name==='string' && row.name.trim() && row.name.length<=24 &&
+ Number.isInteger(row.score) && row.score>=0 && row.score<=24 && typeof row.lost==='boolean' && !(row.lost && row.score===24);
+}
+function drawStandings(score,lost){
+ const year=new Date().getFullYear(), boardKey='whamageddon-friends-'+year;
+ if(year!==boardYear){friends=[];boardYear=year}
+ const stored=readSocial(boardKey,friends);
+ if(Array.isArray(stored))friends=stored.filter(validScore);
+ if(location.hash.startsWith('#score=')){
+  try{
+   const row=JSON.parse(decodeURIComponent(location.hash.slice(7)));
+   if(row.year!==year||!validScore(row))throw Error();
+   const previous=friends.find(friend=>friend.id===row.id);
+   if(row.id!==profile.id && (!previous || (!previous.lost && row.score>=previous.score))){
+    friends=friends.filter(friend=>friend.id!==row.id).concat(row);
+    saveSocial(boardKey,friends);
+   }
+  }catch{notice='badLink'}
+  window.history.replaceState(null,'',location.pathname+location.search);
+ }
+ const rows=[...friends,{...profile,score,lost}].sort((a,b)=>b.score-a.score);
+ const list=el('standings');list.replaceChildren();
+ let rank=0;
+ rows.forEach((row,index)=>{
+  if(!index||row.score!==rows[index-1].score)rank=index+1;
+  const item=document.createElement('li');
+  const name=row.id===profile.id?(profile.name?profile.name+' ('+copy.you+')':copy.you):row.name;
+  item.textContent=rank+'. '+name+' · '+row.score+'/24 · '+(row.lost?'Whamhalla':row.score===24?copy.winner:copy.playing);
+  list.append(item);
+ });
+ el('shareStatus').textContent=copy[notice]||'';
+}
+el('shareForm').onsubmit=async event=>{
+ event.preventDefault();
+ const input=el('nickname');
+ profile.name=input.value.trim();
+ if(!profile.name){input.value='';input.reportValidity();return}
+ saveSocial(profileKey,profile);
+ sync();
+ const lost=history.includes(-1);
+ const result={...profile,year:new Date().getFullYear(),score:history.length-Number(lost),lost};
+ const url=new URL(location.href);
+ el('shareUrl').hidden=true;
+ if(!['https:','http:'].includes(url.protocol)){notice='online';render();return}
+ url.hash='score='+encodeURIComponent(JSON.stringify(result));
+ try{await navigator.clipboard.writeText(url.href);notice='copied'}
+ catch{const field=el('shareUrl');field.value=url.href;field.hidden=false;field.select();notice='manual'}
+ render();
+};
+window.addEventListener('hashchange',render);
 let preferred=navigator.language.toLowerCase().startsWith('it')?'it':'en';
 try{const saved=localStorage.getItem('whamageddon-language');if(saved==='it'||saved==='en')preferred=saved}catch{}
 el('language').onchange=event=>{
