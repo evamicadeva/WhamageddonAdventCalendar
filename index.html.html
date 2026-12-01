@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Whamageddon · Calendario dell’Avvento</title>
+<style>
+*{box-sizing:border-box}html{background:#f8f3e7;color:#23231f;font:16px Arial,sans-serif}body{max-width:1280px;margin:auto;padding:0 clamp(16px,5vw,76px) 40px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:66px;border-bottom:2px solid;font-weight:900}button,a{font:inherit;color:inherit}button{cursor:pointer}header button,dialog button{background:transparent;border:1px solid;border-radius:20px;padding:7px 14px}.hero{background:#df4230;color:#171915;position:relative;overflow:hidden;border:2px solid;margin:24px 0 30px;padding:clamp(22px,4vw,48px);isolation:isolate}.micro,small{font: bold .78rem monospace;letter-spacing:.1em;text-transform:uppercase}.hero h1{font:italic 1000 clamp(2.5rem,7.3vw,6.8rem)/.95 Arial,sans-serif;letter-spacing:-.085em;margin:19px 0 12px}.hero p{margin:0;max-width:54%;line-height:1.45;font-weight:600}.record{border-radius:100%;aspect-ratio:1;background:radial-gradient(circle,#181913 0 1.8%,#efb655 2% 14%,#d94433 14.5% 22%,transparent 22.5%),repeating-radial-gradient(circle,#23231f 0 3px,#3e4039 4px,#171915 5px 8px);box-shadow:0 6px 0 #0002}.hero .record{position:absolute;width:37%;right:-6%;top:-19%;z-index:-1}.star{position:absolute;right:26%;bottom:4%;font-size:clamp(30px,6vw,84px);color:#ffd27b}.row h2{font-size:clamp(22px,3vw,34px);letter-spacing:-.055em;margin:0}.row{margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.door{position:relative;overflow:hidden;background:#ece8dc;border:1px solid #939084;border-radius:4px;text-align:left;color:#58594f;padding:12px;min-height:110px}.door strong{display:block;font:italic 900 2.45rem/.95 Arial;letter-spacing:-.07em}.door small{position:relative;display:block;margin-top:22px;letter-spacing:.02em}.door i{position:absolute;right:9px;top:7px;font:normal 2.3rem Georgia;color:#99998b}.door:disabled{cursor:default;opacity:1}.door.active{background:#e8bc5c;border:2px solid #272822;color:#171915;box-shadow:2px 3px #282922}.door.active i,.door.done i{color:inherit}.door.done{background:#215748;color:white}.door.lost{background:#df4230;color:#171915}footer{margin-top:22px;padding-top:12px;border-top:1px solid;font: .85rem monospace}dialog{background:#faf4e5;color:#20221e;padding:30px;border:2px solid;max-width:min(420px,90vw);box-shadow:6px 6px #222}dialog::backdrop{background:#171914ad}dialog h2{font-size:2rem;letter-spacing:-.05em;margin:14px 0}dialog p{line-height:1.5}dialog a{display:block;margin:20px 0;font-weight:bold}button:focus-visible,a:focus-visible{outline:3px solid #1368aa;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:repeat(4,1fr)}.hero .record{right:-19%;width:48%;top:5%}.star{right:18%}.hero p{max-width:75%}}@media(max-width:450px){.grid{grid-template-columns:repeat(3,1fr)}.door{min-height:92px}.door small{margin-top:17px}.hero .record{top:-29%;right:-23%}.hero p{max-width:85%}.star{right:3%}.row{align-items:end}.row small{white-space:nowrap}footer{align-items:start}}
+footer{flex-wrap:wrap}
+.credits{flex-basis:100%;margin:0;color:#57564d;line-height:1.55}
+.credits a{text-underline-offset:.18em}
+header{height:auto;min-height:66px;flex-wrap:wrap;padding:9px 0}.controls{display:flex;align-items:center;gap:8px}.controls select{font:inherit;color:inherit;background:transparent;border:1px solid;border-radius:20px;padding:6px}
+</style>
+<header><span>◉ &nbsp; WHAMAGEDDON</span><div class="controls"><select id="language" aria-label="Lingua"><option value="en" lang="en">English</option><option value="it" lang="it">Italiano</option></select><button id="rules"><span data-copy="rules">Come si gioca</span></button></div></header>
+<main><section class="hero"><span class="micro"><span data-copy="tag">Calendario dell’Avvento musicale</span></span><h1>WHAMAGEDDON</h1><p><span data-copy="intro">24 finestrelle, una canzone da evitare.</span><br><span data-copy="challenge">Arriverai alla Vigilia senza pescare gli Wham!?</span></p><div class="record" aria-hidden="true"></div><span class="star" aria-hidden="true">✷</span></section>
+<div class="row"><h2><span data-copy="calendar">Il tuo calendario</span></h2><small id="score"></small></div><div class="grid" id="grid"></div></main><footer><span id="status"></span><span><span data-copy="dates">01—24 DIC</span></span>
+<p class="credits"><span data-copy="credit">Calendario dell’Avvento Whamageddon 2026 di</span> <strong>Evamicadeva</strong> · <a href="https://github.com/Evamicadeva">GitHub</a> · <a href="https://www.linkedin.com/in/eva-micaela-b-b0a73939a/">LinkedIn</a></p></footer>
+<dialog id="modal"><small id="label"></small><h2 id="title"></h2><p id="detail"></p><a id="listen" target="_blank" rel="noopener"></a><button autofocus id="close"><span data-copy="close">Chiudi</span></button></dialog>
+<script>
+const translations={
+  "it": {
+    "rules": "Come si gioca",
+    "tag": "Calendario dell’Avvento musicale",
+    "intro": "24 finestrelle, una canzone da evitare.",
+    "challenge": "Arriverai alla Vigilia senza pescare gli Wham!?",
+    "calendar": "Il tuo calendario",
+    "dates": "01—24 DIC",
+    "credit": "Calendario dell’Avvento Whamageddon 2026 di",
+    "close": "Chiudi",
+    "pageTitle": "Whamageddon · Calendario dell’Avvento",
+    "language": "Lingua",
+    "listen": "▶ Ascolta su YouTube",
+    "door": "Finestrella",
+    "out": "Sei nel Whamhalla! Giorni superati:",
+    "wonDoor": "Hai raggiunto la Vigilia. Hai vinto!",
+    "safe": "Per oggi sei salvo!",
+    "cleared": "superate",
+    "replay": "Riascolta",
+    "open": "Apri ora",
+    "closed": "Chiusa",
+    "over": "Partita conclusa",
+    "survived": "Giorni superati",
+    "win": "Hai vinto. Buon Natale!",
+    "start": "Si comincia il 1° dicembre.",
+    "tomorrow": "Ci vediamo domani!",
+    "next": "Apri la prossima finestrella disponibile.",
+    "storage": "Salvataggio locale non disponibile.",
+    "rulesLabel": "Le regole",
+    "instructions": "Dal 1° dicembre si sblocca una finestrella al giorno. Aprile in ordine, anche se hai saltato un giorno. Ogni apertura ha una probabilità su 24 di rivelare Last Christmas degli Wham!: se la peschi, la partita finisce. Vince chi supera la Vigilia o, tra amici, chi supera più giorni. La partita si salva in questo browser."
+  },
+  "en": {
+    "rules": "How to play",
+    "tag": "Musical Advent calendar",
+    "intro": "24 doors, one song to avoid.",
+    "challenge": "Can you make it to Christmas Eve without drawing Wham!?",
+    "calendar": "Your calendar",
+    "dates": "01–24 DEC",
+    "credit": "Whamageddon Advent Calendar 2026 by",
+    "close": "Close",
+    "pageTitle": "Whamageddon · Advent Calendar",
+    "language": "Language",
+    "listen": "▶ Listen on YouTube",
+    "door": "Door",
+    "out": "Welcome to Whamhalla! Days survived:",
+    "wonDoor": "You made it to Christmas Eve. You win!",
+    "safe": "You’re safe today!",
+    "cleared": "cleared",
+    "replay": "Play again",
+    "open": "Open now",
+    "closed": "Locked",
+    "over": "Game over",
+    "survived": "Days survived",
+    "win": "You win. Merry Christmas!",
+    "start": "The game starts on December 1.",
+    "tomorrow": "See you tomorrow!",
+    "next": "Open your next door.",
+    "storage": "Local saving is unavailable.",
+    "rulesLabel": "The rules",
+    "instructions": "One door unlocks each day from December 1 to 24. Open them in order, even if you miss a day. Each door has a 1 in 24 chance of revealing the original Last Christmas by Wham! Draw it and your run ends. Survive Christmas Eve to win, or compare scores with friends to see who lasted longest. Your progress is saved in this browser."
+  }
+};
+let copy;
+const songs=[
+['All I Want for Christmas Is You','Mariah Carey','yXQViqx6GMY'],
+['Feliz Navidad','José Feliciano','N8NcQzMQN_U'],
+['Jingle Bell Rock','Bobby Helms','Z0ajuTaHBtM'],
+['Santa Tell Me','Ariana Grande','nlR0MkrRklg'],
+['Mistletoe','Justin Bieber','LUjn3RpkcKY'],
+['Underneath the Tree','Kelly Clarkson','EM2Fnp_qnE8'],
+['Shake Up Christmas','Train','J-8VCL4uSUc'],
+['Christmas Lights','Coldplay','z1rYmzQ8C9Q']];
+const wham=['Last Christmas','Wham!','E8gmARGvPlI'];
+const el=id=>document.getElementById(id);
+let history=[], key='', storageOK=true;
+function sync(){
+ const now=new Date(), season='whamageddon-v1-'+now.getFullYear();
+ if(key!==season){key=season;history=[]}
+ try{const saved=localStorage.getItem(key);if(saved)history=JSON.parse(saved)}catch{storageOK=false}
+ if(!Array.isArray(history)||history.length>24||!history.every(n=>Number.isInteger(n)&&n>=-1&&n<songs.length))history=[];
+ return now.getMonth()===11?Math.min(24,now.getDate()):0;
+}
+function popup(label,title,detail,track){
+ el('label').textContent=label;el('title').textContent=title;el('detail').textContent=detail;
+ const a=el('listen');a.hidden=!track;a.style.display=track?'block':'none';
+ if(track){a.href='https://www.youtube.com/watch?v='+track[2];a.textContent=copy.listen}
+ if(!el('modal').open)el('modal').showModal();
+}
+function openDay(i){
+ const day=sync();
+ if(i===history.length&&i<day&&!history.includes(-1)){
+ history.push(Math.random()<1/24?-1:Math.floor(Math.random()*songs.length));
+ try{localStorage.setItem(key,JSON.stringify(history))}catch{storageOK=false}
+ }
+ render();
+ if(i>=history.length)return;
+ const lost=history[i]===-1,t=lost?wham:songs[history[i]];
+ popup(copy.door+' '+(i+1),t[0],t[1]+' · '+(lost?copy.out+' '+i+'.':i===23?copy.wonDoor:copy.safe),t);
+}
+function render(){
+ const day=sync(),lost=history.includes(-1),score=history.filter(n=>n!==-1).length;
+ el('score').textContent=score+' / 24 '+copy.cleared;el('grid').replaceChildren();
+ for(let i=0;i<24;i++){
+ const done=i<history.length,active=!lost&&i===history.length&&i<day;
+ const b=document.createElement('button');b.disabled=!done&&!active;
+ b.className='door '+(done?(history[i]===-1?'lost':'done'):active?'active':'');
+ const state=done?(history[i]===-1?'Whamhalla':copy.replay):active?copy.open:copy.closed;
+ b.innerHTML='<strong>'+String(i+1).padStart(2,'0')+'</strong><i aria-hidden="true">'+['✷','♬','✦','❄'][i%4]+'</i><small>'+state+'</small>';
+ b.setAttribute('aria-label',new Intl.DateTimeFormat(document.documentElement.lang,{day:'numeric',month:'long'}).format(new Date(2026,11,i+1))+' · '+state);b.onclick=()=>openDay(i);el('grid').append(b);
+ }
+ el('status').textContent=(lost?copy.over+' · '+copy.survived+' '+score:score===24?copy.win:day===0?copy.start:history.length===day?copy.tomorrow:copy.next)+(storageOK?'':' '+copy.storage);
+}
+function setLanguage(lang){
+ document.documentElement.lang=lang;
+ copy=translations[lang];
+ document.title=copy.pageTitle;
+ el('language').value=lang;
+ el('language').setAttribute('aria-label',copy.language);
+ document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=copy[node.dataset.copy]);
+ render();
+}
+let preferred=navigator.language.toLowerCase().startsWith('it')?'it':'en';
+try{const saved=localStorage.getItem('whamageddon-language');if(saved==='it'||saved==='en')preferred=saved}catch{}
+el('language').onchange=event=>{
+ const lang=event.target.value;
+ try{localStorage.setItem('whamageddon-language',lang)}catch{}
+ setLanguage(lang);
+};
+el('rules').onclick=()=>popup(copy.rulesLabel,copy.rules,copy.instructions);
+
+el('close').onclick=()=>el('modal').close();window.addEventListener('focus',render);window.addEventListener('storage',render);setInterval(render,60000);setLanguage(preferred);
+</script></html>
